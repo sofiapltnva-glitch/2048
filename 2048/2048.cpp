@@ -1,5 +1,8 @@
 ﻿#include <iostream>
 #include <vector>
+#include <algorithm>
+#include <cstdlib>
+#include <ctime>
 
 using namespace std;
 
@@ -29,14 +32,14 @@ bool slideLineLeft(vector<int>& line) {
     if (value != 0) nonZeroTiles.push_back(value);
   }
 
-  for (size_t index = 0; index < nonZeroTiles.size(); index++) {
+  for (size_t index = 0; index < nonZeroTiles.size(); ++index) {
     bool canMerge = index + 1 < nonZeroTiles.size()
       && nonZeroTiles[index] == nonZeroTiles[index + 1];
     if (canMerge) {
       int mergedValue = nonZeroTiles[index] * 2;
       resultLine.push_back(mergedValue);
       score += mergedValue;
-      index++;
+      ++index;
     }
     else {
       resultLine.push_back(nonZeroTiles[index]);
@@ -48,18 +51,63 @@ bool slideLineLeft(vector<int>& line) {
   return line != originalLine;
 }
 
-int main() {
-  board.assign(boardHeight, vector<int>(boardWidth, 0));
-  board[0] = { 2, 2, 2, 2 };
-  board[1] = { 2, 2, 4, 0 };
-  board[2] = { 0, 2, 0, 2 };
-  board[3] = { 4, 4, 8, 8 };
+bool makeMove(char direction) {
+  bool boardChanged = false;
+  bool isHorizontal = (direction == 'a' || direction == 'd');
+  bool needReverse = (direction == 'd' || direction == 's');
 
-  printBoard();
+  int lineCount = isHorizontal ? boardHeight : boardWidth;
+  int lineLength = isHorizontal ? boardWidth : boardHeight;
 
-  for (auto& row : board) {
-    slideLineLeft(row);
+  for (int lineIndex = 0; lineIndex < lineCount; ++lineIndex) {
+    vector<int> line(lineLength);
+
+    for (int position = 0; position < lineLength; ++position) {
+      line[position] = isHorizontal ? board[lineIndex][position]
+        : board[position][lineIndex];
+    }
+
+    if (needReverse) reverse(line.begin(), line.end());
+    if (slideLineLeft(line)) boardChanged = true;
+    if (needReverse) reverse(line.begin(), line.end());
+
+    for (int position = 0; position < lineLength; ++position) {
+      if (isHorizontal) board[lineIndex][position] = line[position];
+      else board[position][lineIndex] = line[position];
+    }
+  }
+  return boardChanged;
+}
+
+void addRandomTile() {
+  vector<pair<int, int>> emptyCells;
+  for (int row = 0; row < boardHeight; ++row) {
+    for (int column = 0; column < boardWidth; ++column) {
+      if (board[row][column] == 0) emptyCells.push_back({ row, column });
+    }
   }
 
-  printBoard();
+  if (emptyCells.empty()) return;
+
+  pair<int, int> chosenCell = emptyCells[rand() % emptyCells.size()];
+  board[chosenCell.first][chosenCell.second] = 2;
+}
+
+int main() {
+  srand(time(0));
+
+  board.assign(boardHeight, vector<int>(boardWidth, 0));
+  addRandomTile();
+  addRandomTile();
+
+  while (true) {
+    printBoard();
+    cout << "a/d/w/s - move, q - quit: ";
+    char command;
+    cin >> command;
+    if (command == 'q') break;
+    if (command == 'a' || command == 'd' || command == 'w' || command == 's') {
+      if (makeMove(command)) addRandomTile();
+    }
+  }
 }
