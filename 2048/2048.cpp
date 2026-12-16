@@ -1,5 +1,6 @@
 ﻿#include <iostream>
 #include <vector>
+#include <string>
 #include <algorithm>
 #include <cstdlib>
 #include <ctime>
@@ -8,6 +9,7 @@ using namespace std;
 
 int boardHeight = 4;
 int boardWidth = 4;
+int targetValue = 2048;
 int score = 0;
 vector<vector<int>> board;
 
@@ -93,6 +95,29 @@ void addRandomTile() {
   board[chosenCell.first][chosenCell.second] = 2;
 }
 
+bool hasPlayerWon() {
+  for (const auto& row : board) {
+    for (int value : row) {
+      if (value >= targetValue) return true;
+    }
+  }
+  return false;
+}
+
+bool hasAvailableMove() {
+  vector<vector<int>> savedBoard = board;
+  int savedScore = score;
+  bool moveFound = false;
+
+  for (char direction : string("adws")) {
+    if (makeMove(direction)) moveFound = true;
+    board = savedBoard;
+    score = savedScore;
+    if (moveFound) break;
+  }
+  return moveFound;
+}
+
 int main() {
   srand(time(0));
 
@@ -102,6 +127,16 @@ int main() {
 
   while (true) {
     printBoard();
+
+    if (hasPlayerWon()) {
+      cout << "You won!\n";
+      break;
+    }
+    if (!hasAvailableMove()) {
+      cout << "No moves left. You lost.\n";
+      break;
+    }
+
     cout << "a/d/w/s - move, q - quit: ";
     char command;
     cin >> command;
