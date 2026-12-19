@@ -118,8 +118,27 @@ bool hasAvailableMove() {
   return moveFound;
 }
 
+void readBoardSize() {
+  while (true) {
+    cout << "Board height and width (2-10): ";
+    cin >> boardHeight >> boardWidth;
+
+    if (!cin) {
+      cin.clear();
+      cin.ignore(1000, '\n');
+    }
+    else if (boardHeight >= 2 && boardHeight <= 10
+      && boardWidth >= 2 && boardWidth <= 10) {
+      return;
+    }
+    cout << "Invalid size, try again.\n";
+  }
+}
+
 int main() {
   srand(time(0));
+
+  readBoardSize();
 
   board.assign(boardHeight, vector<int>(boardWidth, 0));
   addRandomTile();
